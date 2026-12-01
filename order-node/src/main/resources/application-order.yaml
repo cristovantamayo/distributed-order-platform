@@ -23,12 +23,12 @@ spring:
       pageable:
         serialization-mode: via_dto
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
-    publisher-confirm-type: none
-    publisher-returns: false
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
     cache:
       channel:
         size: 25              # Expands the pool size to prevent force-closures

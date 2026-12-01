@@ -1,9 +1,13 @@
 spring:
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    cache:
+      channel:
+        size: 25
+        checkout-timeout: 5000ms
 
 app:
   rabbitmq:

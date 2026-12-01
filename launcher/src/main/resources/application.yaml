@@ -12,7 +12,7 @@ spring:
     jpa:
       repositories:
         enabled: false
-  Liquibase:
+  liquibase:
     enabled: false
   autoconfigure:
     exclude:
@@ -26,13 +26,14 @@ spring:
     include:
       - order
       - inventory
+      - orchestrator
+      - payment
+
 logging:
   level:
-    #org.springframework: DEBUG/
-    liquibase:
-      database:
-        core:
-          OracleDatabase=ERROR:
+    org.springframework: INFO
+    liquibase.database.core: ERROR
 
-#debug: true
-
+server:
+  port: 8080
+  address: 127.0.0.1

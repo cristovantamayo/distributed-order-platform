@@ -1,0 +1,20 @@
+project:
+  name: distributed-order-platform
+  tz: America/Sao_Paulo
+  adrFolder: ./docs/adr
+  packages:
+    - name: order-node
+      path: ./order-node
+      adrFolder: ./order-node/docs/adr
+    - name: inventory-node
+      path: ./inventory-node
+      adrFolder: ./inventory-node/docs/adr
+    - name: messaging-infra
+      path: ./messaging-infra
+      adrFolder: ./messaging-infra/docs/adr
+    - name: launcher
+      path: ./launcher
+      adrFolder: ./launcher/docs/adr
+    - name: shared-kernel
+      path: ./shared-kernel
+      adrFolder: ./shared-kernel/docs/adr

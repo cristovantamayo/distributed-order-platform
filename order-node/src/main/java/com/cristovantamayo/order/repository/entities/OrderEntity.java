@@ -1,6 +1,5 @@
 package com.cristovantamayo.order.repository.entities;
 
-import com.cristovantamayo.order.model.OrderStatusDTO;
 import com.cristovantamayo.order.model.OrderStatusEnum;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -10,7 +9,6 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

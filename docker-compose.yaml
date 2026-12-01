@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: meu-nginx-proxy
+    ports:
+      - "80:80"
+    volumes:
+      # O Nginx padrão lê os arquivos .conf dentro de conf.d
+      - ./backend.conf:/etc/nginx/conf.d/backend.conf:ro
+    extra_hosts:
+      # declaração do host
+      - "host.docker.internal:host-gateway"

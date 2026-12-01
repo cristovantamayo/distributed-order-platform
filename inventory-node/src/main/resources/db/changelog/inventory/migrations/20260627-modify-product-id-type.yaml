@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260627-modify-product-id-type
+      author: liquibase-generator
+      changes:
+        - modifyDataType:
+            schemaName: APP_INVENTORY
+            tableName: INVENTORY
+            columnName: PRODUCT_ID
+            newDataType: varchar(255)

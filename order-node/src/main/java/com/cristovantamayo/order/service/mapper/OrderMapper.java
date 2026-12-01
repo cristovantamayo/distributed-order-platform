@@ -1,6 +1,6 @@
 package com.cristovantamayo.order.service.mapper;
 
-import com.cristovantamayo.order.model.OrderCreatedEvent;
+import com.cristovantamayo.shared.events.OrderCreatedEvent;
 import com.cristovantamayo.order.model.OrderDTO;
 import com.cristovantamayo.order.repository.entities.OrderEntity;
 import com.cristovantamayo.order.repository.entities.OrderItemEntity;
@@ -31,7 +31,7 @@ public interface OrderMapper {
         }
     }
 
-    List<OrderCreatedEvent.Items> toEventItems(List<OrderItemEntity> entityItems);
+    List<OrderCreatedEvent.Item> toEventItems(List<OrderItemEntity> entityItems);
 
-    OrderCreatedEvent.Items toEventItem(OrderItemEntity entityItem);
+    OrderCreatedEvent.Item toEventItem(OrderItemEntity entityItem);
 }

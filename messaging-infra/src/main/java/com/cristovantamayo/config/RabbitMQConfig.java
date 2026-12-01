@@ -1,5 +1,6 @@
 package com.cristovantamayo.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
@@ -7,12 +8,34 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.ClassMapper;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
+import java.time.Duration;
+
+@Slf4j
 @Configuration
 public class RabbitMQConfig {
+
+    @Value("${spring.rabbitmq.host:localhost}")
+    private String host;
+
+    @Value("${spring.rabbitmq.port:5672}")
+    private int port;
+
+    @Value("${spring.rabbitmq.username:guest}")
+    private String username;
+
+    @Value("${spring.rabbitmq.password:guest}")
+    private String password;
+
+    @Value("${spring.rabbitmq.cache.channel.size:25}")
+    private int channelCacheSize;
+
+    @Value("${spring.rabbitmq.cache.channel.checkout-timeout:5000ms}")
+    private Duration channelCheckoutTimeout;
 
     @Bean
     public JacksonJsonMessageConverter messageConverter() {
@@ -20,7 +43,7 @@ public class RabbitMQConfig {
         converter.setClassMapper(new ClassMapper() {
             @Override
             public void fromClass(Class<?> clazz, MessageProperties properties) {
-                // Kept empty to strip out __TypeId__
+                // Kept empty to strip out __TypeId__ and decouple contracts from Java FQCNs
             }
 
             @Override
@@ -31,54 +54,54 @@ public class RabbitMQConfig {
         return converter;
     }
 
+    private CachingConnectionFactory baseConnectionFactory() {
+        CachingConnectionFactory connectionFactory = new CachingConnectionFactory(host, port);
+        connectionFactory.setUsername(username);
+        connectionFactory.setPassword(password);
+        connectionFactory.setChannelCacheSize(channelCacheSize);
+        connectionFactory.setChannelCheckoutTimeout(channelCheckoutTimeout.toMillis());
+        return connectionFactory;
+    }
+
     // --- FÁBRICA EXCLUSIVA DO PRODUTOR (RABBIT TEMPLATE) ---
     @Primary
     @Bean(name = "producerConnectionFactory")
     public ConnectionFactory producerConnectionFactory() {
-        CachingConnectionFactory connectionFactory = new CachingConnectionFactory("localhost");
-        connectionFactory.setUsername("guest");
-        connectionFactory.setPassword("guest");
-        connectionFactory.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.CORRELATED); // Ativo com segurança
-        connectionFactory.setPublisherReturns(true); // Ativo com segurança
+        CachingConnectionFactory connectionFactory = baseConnectionFactory();
+        connectionFactory.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.CORRELATED);
+        connectionFactory.setPublisherReturns(true);
         return connectionFactory;
     }
 
     // --- FÁBRICA EXCLUSIVA DOS CONSUMIDORES (LISTENERS) ---
     @Bean(name = "consumerConnectionFactory")
     public ConnectionFactory consumerConnectionFactory() {
-        CachingConnectionFactory connectionFactory = new CachingConnectionFactory("localhost");
-        connectionFactory.setUsername("guest");
-        connectionFactory.setPassword("guest");
-        connectionFactory.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.NONE); // Já nasce limpo
-        connectionFactory.setPublisherReturns(false); // Já nasce limpo
+        CachingConnectionFactory connectionFactory = baseConnectionFactory();
+        connectionFactory.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.NONE);
+        connectionFactory.setPublisherReturns(false);
         return connectionFactory;
     }
 
     @Bean
     public RabbitTemplate rabbitTemplate(@Qualifier("producerConnectionFactory") ConnectionFactory connectionFactory) {
-
         RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
         rabbitTemplate.setMessageConverter(messageConverter());
-        // OBRIGATÓRIO: Força o broker a devolver a mensagem se ela não for roteada
         rabbitTemplate.setMandatory(true);
 
-        // CALLBACK: Define o comportamento ao receber uma mensagem retornada
-        rabbitTemplate.setReturnsCallback(returned -> {
-            System.err.println("Mensagem recusada pelo broker!");
-            System.err.println("Código de erro: " + returned.getReplyCode());
-            System.err.println("Motivo: " + returned.getReplyText());
-            System.err.println("Exchange: " + returned.getExchange());
-            System.err.println("Routing Key: " + returned.getRoutingKey());
-            System.err.println("Conteúdo: " + new String(returned.getMessage().getBody()));
-        });
+        rabbitTemplate.setReturnsCallback(returned -> log.error(
+                "[MESSAGE BROKER] Mensagem devolvida! replyCode={}, replyText={}, exchange={}, routingKey={}",
+                returned.getReplyCode(),
+                returned.getReplyText(),
+                returned.getExchange(),
+                returned.getRoutingKey()
+        ));
 
-        // NOVO: Confirmações (Para saber se a Exchange recebeu com sucesso)
         rabbitTemplate.setConfirmCallback((correlationData, ack, cause) -> {
+            String messageId = correlationData != null ? correlationData.getId() : "N/A";
             if (ack) {
-                System.out.println("✔ Mensagem entregue com sucesso à Exchange!");
+                log.debug("[MESSAGE BROKER] Mensagem entregue à Exchange com sucesso [messageId={}]", messageId);
             } else {
-                System.err.println("❌ Falha na entrega! A Exchange rejeitou a mensagem.");
-                System.err.println("Motivo do descarte: " + cause);
+                log.error("[MESSAGE BROKER] Exchange rejeitou a mensagem [messageId={}, cause={}]", messageId, cause);
             }
         });
 

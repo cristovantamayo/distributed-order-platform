@@ -1,0 +1,17 @@
+app:
+  rabbitmq:
+    producer:
+      orchestrator-exchange: "orchestrator.events.exchange"
+      payment:
+        orchestrator-queue: "orchestrator.payment.queue"
+        orchestrator-routing-key: "payment.execute"
+      compensate:
+        orchestrator-queue: "orchestrator.payment.compensate.queue"
+        orchestrator-routing-key: "payment.compensate"
+    consumer:
+      inventory-queue: "inventory.orchestrator.queue"
+      inventory-exchange: "inventory.events.exchange"
+      inventory-routing-key: "inventory.payment"
+      payment-queue: "payment.orchestrator.queue"
+      payment-exchange: "payment.events.exchange"
+      payment-routing-key: "payment.result"

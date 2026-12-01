@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-column-to-order-table
+      author: Cristovan Tamayo
+      changes:
+        - addColumn:
+            schemaName: APP_ORDER
+            tableName: ORDERS
+            columns:
+              - column:
+                  name: REJECTION_REASON
+                  type: VARCHAR2(255)

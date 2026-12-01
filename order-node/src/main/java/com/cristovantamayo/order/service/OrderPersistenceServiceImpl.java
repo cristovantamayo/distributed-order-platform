@@ -1,6 +1,6 @@
 package com.cristovantamayo.order.service;
 
-import com.cristovantamayo.order.model.OrderCreatedEvent;
+import com.cristovantamayo.shared.events.OrderCreatedEvent;
 import com.cristovantamayo.order.model.OrderDTO;
 import com.cristovantamayo.order.repository.OrderMessageLogRepository;
 import com.cristovantamayo.order.repository.OrderRepository;

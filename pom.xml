@@ -28,6 +28,8 @@
         <module>launcher</module>
         <module>messaging-infra</module>
         <module>shared-kernel</module>
+        <module>orchestrator-node</module>
+        <module>payment-node</module>
     </modules>
 
 </project>

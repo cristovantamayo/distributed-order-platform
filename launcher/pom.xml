@@ -38,6 +38,18 @@
         </dependency>
 
         <dependency>
+            <groupId>com.cristovantamayo</groupId>
+            <artifactId>orchestrator-node</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.cristovantamayo</groupId>
+            <artifactId>payment-node</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>

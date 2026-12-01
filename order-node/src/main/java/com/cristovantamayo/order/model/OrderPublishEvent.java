@@ -7,7 +7,8 @@ import org.springframework.amqp.core.ReturnedMessage;
 import java.util.UUID;
 
 @Builder
-public record OrderPublishEvent(UUID messageId,
+public record OrderPublishEvent(UUID traceId,
+                                UUID messageId,
                                 String correlationId,
                                 OrderDTO orderDTO,
                                 String routingKey,

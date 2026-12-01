@@ -13,8 +13,6 @@ public class RabbitProperties {
     private ExchangeProperties exchange = new ExchangeProperties();
     private RoutingProperties routing = new RoutingProperties();
 
-    // Getters and Setters for all fields
-
     @Getter
     @Setter
     public static class QueueProperties {
