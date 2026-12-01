@@ -1,2 +1,9 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Ignora relatórios, builds e páginas estáticas geradas na contagem de linguagens
+.log4brains/out/** linguist-generated=true
+**/target/** linguist-generated=true
+**/build/** linguist-generated=true
+docs/** linguist-documentation
+*.html linguist-detectable=false
