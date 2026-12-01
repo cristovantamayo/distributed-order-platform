@@ -3,9 +3,9 @@ spring:
     name: distributed-order-plataform
   inventory:
     datasource:
-      url: jdbc:oracle:thin:@localhost:1521/FREEPDB1
-      username: APP_INVENTORY
-      password: MySecurePassword123
+      url: jdbc:oracle:thin:@${ORACLE_HOST:localhost}:${ORACLE_PORT:1521}/${ORACLE_SERVICE:FREEPDB1}
+      username: ${INVENTORY_DB_USER:APP_INVENTORY}
+      password: ${INVENTORY_DB_PASSWORD:MySecurePassword123}
       driver-class-name: oracle.jdbc.OracleDriver
     liquibase:
       enabled: false

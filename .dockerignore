@@ -1,0 +1,27 @@
+# Build outputs
+**/target/
+*.jar
+*.war
+*.ear
+
+# Git & Docs
+.git/
+.gitignore
+.log4brains/
+.log4brains.yml
+docs/
+**/docs/
+*.md
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Docker / Infra local
+Dockerfile
+docker-compose.yaml
+.env
+backend.conf
+infra/

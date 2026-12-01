@@ -71,7 +71,7 @@ public class InventoryDatabaseConfig {
     }
 
     @Bean
-    public EntityManagerFactoryDependsOnPostProcessor inventoryDependsOnPostProcessor() {
+    public static EntityManagerFactoryDependsOnPostProcessor inventoryDependsOnPostProcessor() {
         return new EntityManagerFactoryDependsOnPostProcessor("inventoryLiquibase");
     }
 

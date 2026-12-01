@@ -76,7 +76,7 @@ public class OrderDatabaseConfig {
     }
 
     @Bean
-    public EntityManagerFactoryDependsOnPostProcessor orderDependsOnPostProcessor() {
+    public static EntityManagerFactoryDependsOnPostProcessor orderDependsOnPostProcessor() {
         // Restricts the order entity manager to ONLY wait for the order migration tracker
         return new EntityManagerFactoryDependsOnPostProcessor("orderLiquibase");
     }

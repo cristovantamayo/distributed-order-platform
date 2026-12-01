@@ -1,14 +1,95 @@
-version: '3.8'
-
 services:
+  oracle-db:
+    image: gvenzl/oracle-free:23-slim
+    container_name: order-platform-oracle
+    ports:
+      - "${ORACLE_PORT:-1521}:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_SYS_PASSWORD:-MySecurePassword123}
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./infra/oracle/init:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - platform-net
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: order-platform-rabbitmq
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - platform-net
+
+  order-platform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: order-platform-app
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      SERVER_ADDRESS: 0.0.0.0
+      ORACLE_HOST: ${ORACLE_HOST:-oracle-db}
+      ORACLE_PORT: ${ORACLE_PORT:-1521}
+      ORACLE_SERVICE: ${ORACLE_SERVICE:-FREEPDB1}
+      ORDER_DB_USER: ${ORDER_DB_USER:-APP_ORDER}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:-MySecurePassword123}
+      INVENTORY_DB_USER: ${INVENTORY_DB_USER:-APP_INVENTORY}
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:-MySecurePassword123}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75.0 -XX:+UseContainerSupport -Djava.net.preferIPv4Stack=true}
+    mem_limit: 768m
+    restart: unless-stopped
+    networks:
+      - platform-net
+
   nginx-proxy:
     image: nginx:alpine
     container_name: meu-nginx-proxy
     ports:
-      - "80:80"
+      - "${NGINX_PORT:-80}:80"
+    depends_on:
+      order-platform:
+        condition: service_healthy
     volumes:
-      # O Nginx padrão lê os arquivos .conf dentro de conf.d
-      - ./backend.conf:/etc/nginx/conf.d/backend.conf:ro
-    extra_hosts:
-      # declaração do host
-      - "host.docker.internal:host-gateway"
+      - ./backend.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    networks:
+      - platform-net
+
+networks:
+  platform-net:
+    driver: bridge
+
+volumes:
+  rabbitmq_data:
+  oracle_data:
